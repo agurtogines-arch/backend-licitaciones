@@ -1228,10 +1228,21 @@ function renderGestionInterna() {
       <div><label style="font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;display:block">Monto Ofertado LEN</label><input type="number" value="${lic.monto_ofertado_len||''}" onchange="actualizarCampoLicitacion('monto_ofertado_len',this.value?Number(this.value):null)" placeholder="Al postular" style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit"><div style="font-size:10.5px;color:#64748b;margin-top:3px">CLP. Manual.</div></div>
       <div><label style="font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;display:block">Monto Adjudicado</label><input type="number" value="${lic.monto_adjudicado||''}" readonly style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;background:#f1f5f9;color:#475569"><div style="font-size:10.5px;color:#64748b;margin-top:3px">Auto por polling.</div></div>
     </div>
+    <div style="margin-bottom:14px"><label style="font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;display:block">ID Licitación (descarga de bases)</label>
+      <div style="display:flex;gap:8px"><input type="text" id="gi-id-mp" value="${esc(lic.codigo||'')}" readonly placeholder="Sin ID" style="flex:1;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;background:#f1f5f9;color:#1e293b;font-weight:600"><button type="button" onclick="buscarBasesClaude()" ${lic.codigo?'':'disabled'} style="border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:700;font-family:inherit;background:#1E2D5A;color:#fff;cursor:pointer;opacity:${lic.codigo?1:.5}">🔎 Buscar</button></div>
+      <div style="font-size:10.5px;color:#64748b;margin-top:3px">Auto desde el ID de la licitación. «Buscar» copia la instrucción para Claude (descarga, resumen, preguntas y KMZ en Escritorio\\Licitaciones)${lic.codigo?` · <a href="https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=${encodeURIComponent(lic.codigo)}" target="_blank" rel="noopener" style="color:#2d4a8a">Ver ficha en MP ↗</a>`:''}</div></div>
     <div style="margin-bottom:12px"><label style="font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;display:block">Razón del resultado / Observaciones</label><textarea onchange="actualizarCampoLicitacion('razon_resultado',this.value)" placeholder="Ej: oferta económica $X..." rows="2" style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;resize:vertical">${esc(lic.razon_resultado||'')}</textarea></div>
     <div><label style="font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:block">Especialidades MOP requeridas</label>${mopHTML}</div>
     ${resultadoBlock}
   </div>${renderAnalisisIA(lic)}`;
+}
+
+async function buscarBasesClaude() {
+  const lic=lics.find(l=>l.id===curId);const id=(lic&&lic.codigo||'').trim();if(!id){toast('Esta licitación no tiene ID');return;}
+  const instr=`gestor de licitaciones ${id}`;
+  try{await navigator.clipboard.writeText(instr);}
+  catch(e){const t=document.createElement('textarea');t.value=instr;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();}
+  toast(`Copiado: «${instr}» — pégalo en Claude`);
 }
 
 function renderAnalisisIA(lic) {
